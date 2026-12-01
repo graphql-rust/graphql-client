@@ -1,5 +1,7 @@
 # graphql_client
 
+> **Maintenance status:** this project is passively maintained. I (@tomhoule) am no longer actively working on it. Bug fixes and small PRs may get merged, but do not expect new features, timely reviews or regular releases. If you would like to help maintain it, please open an issue.
+
 [![Github actions Status](https://github.com/graphql-rust/graphql-client/workflows/CI/badge.svg?branch=main&event=push)](https://github.com/graphql-rust/graphql-client/actions)
 [![docs](https://docs.rs/graphql_client/badge.svg)](https://docs.rs/graphql_client/latest/graphql_client/)
 [![crates.io](https://img.shields.io/crates/v/graphql_client.svg)](https://crates.io/crates/graphql_client)

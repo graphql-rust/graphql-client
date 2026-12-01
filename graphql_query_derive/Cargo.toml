@@ -13,4 +13,7 @@ proc-macro = true
 [dependencies]
 syn = { version = ">=2.0, <4", features = ["extra-traits"] }
 proc-macro2 = { version = "^1.0", features = [] }
-graphql_client_codegen = { path = "../graphql_client_codegen/", version = "0.16.0" }
+graphql_client_codegen = { path = "../graphql_client_codegen/", version = "0.16.1" }
+
+[badges]
+maintenance = { status = "passively-maintained" }

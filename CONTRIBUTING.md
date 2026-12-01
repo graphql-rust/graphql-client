@@ -3,9 +3,13 @@
 
 All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Maintenance status
+
+This project is passively maintained. Reviews are done on a best-effort basis: they can take a long time, and some pull requests may never get one.
+
 ## Pull requests
 
-Before opening large pull requests, it is preferred that the change be discussed in a github issue first. This helps keep everyone on the same page, and facilitates a smoother code review process.
+Small, focused bug fixes with tests are the most likely to be merged. New features and large changes are unlikely to be reviewed, so please open a GitHub issue to discuss them before investing time in a pull request.
 
 ## Testing
 
