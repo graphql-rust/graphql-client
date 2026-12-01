@@ -13,3 +13,6 @@ description = "GraphQL introspection query and response types."
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }
+
+[badges]
+maintenance = { status = "passively-maintained" }
