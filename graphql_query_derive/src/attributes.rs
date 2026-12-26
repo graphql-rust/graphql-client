@@ -8,6 +8,48 @@ use graphql_client_codegen::normalization::Normalization;
 const DEPRECATION_ERROR: &str = "deprecated must be one of 'allow', 'deny', or 'warn'";
 const NORMALIZATION_ERROR: &str = "normalization must be one of 'none' or 'rust'";
 
+/// Check option names before extracting values so a typo cannot silently
+/// disable an optional setting or look like a missing required path.
+pub fn validate_attributes(ast: &syn::DeriveInput) -> syn::Result<()> {
+    const OPTIONS: &[&str] = &[
+        "custom_scalars_module",
+        "deprecated",
+        "extern_enums",
+        "fragments_other_variant",
+        "normalization",
+        "query_path",
+        "response_derives",
+        "response_type",
+        "schema_path",
+        "skip_serializing_none",
+        "variable_types",
+        "variables_derives",
+    ];
+
+    for attr in ast
+        .attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("graphql"))
+    {
+        let options = attr.parse_args_with(
+            syn::punctuated::Punctuated::<Meta, syn::Token![,]>::parse_terminated,
+        )?;
+        for option in options {
+            let path = option.path();
+            if !OPTIONS.iter().any(|name| path.is_ident(name)) {
+                return Err(syn::Error::new_spanned(
+                    path,
+                    format!(
+                        "Unknown graphql attribute. Expected one of: {}",
+                        OPTIONS.join(", ")
+                    ),
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 pub fn ident_exists(ast: &syn::DeriveInput, ident: &str) -> Result<(), syn::Error> {
     let attribute = ast
         .attrs
@@ -133,6 +175,34 @@ pub fn extract_skip_serializing_none(ast: &syn::DeriveInput) -> bool {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn accepts_option_names_without_inspecting_list_contents() {
+        let input = syn::parse_quote! {
+            #[derive(GraphQLQuery)]
+            #[graphql(schema_path = "x", skip_serializing_none, extern_enums("Direction"),)]
+            struct Query;
+        };
+        validate_attributes(&input).unwrap();
+    }
+
+    #[test]
+    fn rejects_unknown_option_names() {
+        for option in [
+            "variable_derives = \"Debug\"",
+            "skip_serializing_nones",
+            "external_enums(\"Direction\")",
+        ] {
+            let input = syn::parse_str(&format!(
+                "#[graphql(query_path = \"x\", {})] struct Query;",
+                option
+            ))
+            .unwrap();
+            let error = validate_attributes(&input).unwrap_err().to_string();
+            assert!(error.contains("Unknown graphql attribute"));
+            assert!(error.contains("variables_derives"));
+        }
+    }
 
     #[test]
     fn test_deprecation_strategy() {
